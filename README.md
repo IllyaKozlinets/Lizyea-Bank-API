@@ -4,7 +4,7 @@ A modern Banking API built with Spring Boot, Java 21, and Docker. This project s
 
 ## Technical Stack
 
-- **Framework:** Spring Boot 3.2.x
+- **Framework:** Spring Boot 4.0.x
 - **Language:** Java 21
 - **Database:** MySQL (with Flyway for schema migrations; H2 in-memory used for local testing)
 - **Security:** Spring Security (WebMVC)
@@ -85,13 +85,7 @@ mvn test
 ## Development Notes
 
 **Security Configuration**
-To facilitate API testing during development, Spring Security's auto-configuration is explicitly excluded in the main application class, removing the default login requirement for API endpoints.
-
-**Database Persistence**
-Production data is persisted in MySQL via Flyway-managed migrations. H2 remains available as an in-memory database for fast local test runs and is not used in the running application.
-
-**Version Compatibility**
-The project is compiled using Java 21 (Class File Version 65.0). Running the application on a JRE older than version 21 will result in an `UnsupportedClassVersionError`. Ensure both the local environment and the Docker base image match this version.
+JWT-based authentication with Spring Security. Endpoints under `/auth/**` and the Swagger UI are public; all other endpoints require a valid token. Obtain a token via `POST /auth/login` and send it as `Authorization: Bearer <token>`.
 
 ## Features
 
@@ -106,12 +100,17 @@ The project is compiled using Java 21 (Class File Version 65.0). Running the app
 
 ## API Endpoints
 
-| Method | Endpoint               | Description           |
-|--------|------------------------|------------------------|
-| GET    | /api/accounts          | Get all accounts      |
-| POST   | /api/accounts          | Create a new account  |
-| POST   | /api/transactions      | Create a transaction  |
-| GET    | /swagger-ui/index.html | API documentation     |
+| Method | Endpoint                 | Description                       |
+|--------|--------------------------|-----------------------------------|
+| POST   | /auth/register           | Register a new user               |
+| POST   | /auth/login              | Obtain a JWT token                |
+| GET    | /accounts                | Get all accounts                  |
+| POST   | /accounts                | Create a new account              |
+| GET    | /accounts/{id}           | Get account by id                 |
+| PUT    | /accounts/{id}/currency  | Change account currency           |
+| DELETE | /accounts/{id}           | Delete an account                 |
+| POST   | /api/transfers           | Transfer funds between accounts   |
+| GET    | /swagger-ui/index.html   | API documentation                 |
 
 ## Architecture
 
