@@ -6,15 +6,16 @@ services:
     ports:
       - "3307:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: REDACTED_DB_PASSWORD
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
       MYSQL_DATABASE: myapp
-    volumes:
-      - mysql_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pREDACTED_DB_PASSWORD" ]
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD" ]
       interval: 5s
       timeout: 5s
       retries: 5
+    volumes:
+      - mysql_data:/var/lib/mysql
+
 
   redis:
     image: redis:7
@@ -36,7 +37,7 @@ services:
     container_name: bank-app
     depends_on:
       db:
-        condition: service_healthy # --- ЗМІНЮЄМО ЦЕЙ РЯДОК ---
+        condition: service_healthy 
       redis:
         condition: service_started
       rabbitmq:
@@ -46,7 +47,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/myapp
       SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: REDACTED_DB_PASSWORD
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
 
       SPRING_REDIS_HOST: redis
 
