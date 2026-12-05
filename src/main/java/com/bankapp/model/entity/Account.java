@@ -19,6 +19,7 @@ public class Account {
     @JoinColumn(name = "user_id")
     private User user;
     private BigDecimal balance;
+    @Enumerated(EnumType.STRING)
     private Currency currency;
 
 

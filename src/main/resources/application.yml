@@ -3,7 +3,7 @@ spring:
     name: Lizyea
 
   datasource:
-    url: jdbc:mysql://localhost:3306/myapp
+    url: jdbc:mysql://localhost:3308/myapp
     username: root
     password: ${DB_PASSWORD}
 
@@ -16,5 +16,5 @@ spring:
     show-sql: true
 
   rabbitmq:
-    host: rabbitmq
+    host: ${RABBITMQ_HOST:localhost}
     port: 5672

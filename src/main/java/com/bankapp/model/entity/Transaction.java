@@ -4,6 +4,8 @@ import com.bankapp.model.entity.enums.TransactionStatus;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,6 +19,7 @@ public class Transaction {
     private UUID fromAccountId;
     private UUID toAccountId;
     private BigDecimal amount;
+    @Enumerated(EnumType.STRING)
     private TransactionStatus status;
     private LocalDateTime createdAt;
 
