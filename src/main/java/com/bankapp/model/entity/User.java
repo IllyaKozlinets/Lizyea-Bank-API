@@ -3,8 +3,6 @@ package com.bankapp.model.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -15,8 +13,6 @@ public class User {
     @Id
     @GeneratedValue
     private UUID id;
-    @OneToMany
-    private List<Account> accounts;
     @Getter
     @Setter
     private String email;
