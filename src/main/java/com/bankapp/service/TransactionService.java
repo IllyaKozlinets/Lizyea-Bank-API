@@ -11,6 +11,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 import static com.bankapp.model.entity.enums.TransactionStatus.SUCCESS;
@@ -29,6 +30,7 @@ public class TransactionService {
 
     @Transactional
     public Transaction transfer(UUID fromID, UUID toID, BigDecimal amount) {
+
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero");
         }
@@ -37,11 +39,20 @@ public class TransactionService {
             throw new IllegalArgumentException("From account cannot be the same account as To account");
         }
 
-        var fromAccount = accountRepository.findById(fromID).orElseThrow();
-        var toAccount = accountRepository.findById(toID).orElseThrow();
+        UUID first = fromID.compareTo(toID) < 0 ? fromID : toID;
+        UUID second = first.equals(fromID) ? toID : fromID;
+
+        var accOne = accountRepository.findByIdForUpdate(first).orElseThrow();
+        var accTwo = accountRepository.findByIdForUpdate(second).orElseThrow();
+
+        var fromAccount = first.equals(fromID) ? accOne : accTwo;
+        var toAccount = first.equals(fromID) ? accTwo : accOne;
 
         if (fromAccount.getBalance().compareTo(amount) < 0) {
             throw new IllegalArgumentException("From account balance must be greater than amount");
+        }
+        if (!Objects.equals(fromAccount.getCurrency(), toAccount.getCurrency())) {
+            throw new IllegalArgumentException("Currencies do not match");
         }
 
         toAccount.setBalance(toAccount.getBalance().add(amount));
@@ -54,6 +65,8 @@ public class TransactionService {
                 SUCCESS,
                 LocalDateTime.now()
         );
+        trans.setFromCurrency(fromAccount.getCurrency());
+        trans.setToCurrency(toAccount.getCurrency());
 
         accountRepository.save(fromAccount);
         accountRepository.save(toAccount);

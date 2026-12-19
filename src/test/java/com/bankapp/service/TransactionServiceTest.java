@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 import java.math.BigDecimal;
+import java.util.Currency;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
@@ -45,8 +46,10 @@ class TransactionServiceTest {
         Account fromAccount = new Account(fromID,null, new BigDecimal("100.000"),null);
         Account toAccount = new Account(toID,null, new BigDecimal("200.000"),null);
 
-        when(accountRepository.findById(fromID)).thenReturn(Optional.of(fromAccount));
-        when(accountRepository.findById(toID)).thenReturn(Optional.of(toAccount));
+        when(accountRepository.findByIdForUpdate(fromID)).thenReturn(Optional.of(fromAccount));
+        when(accountRepository.findByIdForUpdate(toID)).thenReturn(Optional.of(toAccount));
+        Currency currencyId1 = Currency.getInstance("USD");
+        Currency currencyId2 = Currency.getInstance("EUR");
 
         Transaction result = transactionService.transfer(fromID,toID,new BigDecimal("100.000"));
 
@@ -90,8 +93,8 @@ class TransactionServiceTest {
         Account fromAccount = new Account(fromId,null, new BigDecimal("100.000"),null);
         Account toAccount = new Account(toId,null, new BigDecimal("200.000"),null);
 
-        when(accountRepository.findById(fromId)).thenReturn(Optional.of(fromAccount));
-        when(accountRepository.findById(toId)).thenReturn(Optional.of(toAccount));
+        when(accountRepository.findByIdForUpdate(fromId)).thenReturn(Optional.of(fromAccount));
+        when(accountRepository.findByIdForUpdate(toId)).thenReturn(Optional.of(toAccount));
 
         assertThrows(IllegalArgumentException.class, () -> {
             transactionService.transfer(fromId,toId,new BigDecimal("2100.000"));
@@ -104,8 +107,8 @@ class TransactionServiceTest {
         UUID toId = UUID.randomUUID();
         Account fromAccount = new Account(fromId, null, new BigDecimal("100.000"), null);
         Account toAccount = new Account(toId, null, new BigDecimal("200.000"), null);
-        when(accountRepository.findById(fromId)).thenReturn(Optional.of(fromAccount));
-        when(accountRepository.findById(toId)).thenReturn(Optional.of(toAccount));
+        when(accountRepository.findByIdForUpdate(fromId)).thenReturn(Optional.of(fromAccount));
+        when(accountRepository.findByIdForUpdate(toId)).thenReturn(Optional.of(toAccount));
 
         Transaction result = transactionService.transfer(fromId, toId, new BigDecimal("30.000"));
 
@@ -125,10 +128,12 @@ class TransactionServiceTest {
 
     @Test
     void transfer_throwsWhenFromAccountNotFound() {
-        UUID fromId = UUID.randomUUID();
-        UUID toId = UUID.randomUUID();
+        UUID fromId = new UUID(0L, 1L);
+        UUID toId = new UUID(0L, 2L);
 
-        when(accountRepository.findById(fromId)).thenReturn(Optional.empty());
+        UUID first = fromId.compareTo(toId) < 0 ? fromId : toId;
+
+        when(accountRepository.findByIdForUpdate(first)).thenReturn(Optional.empty());
 
         assertThrows(NoSuchElementException.class, () -> {
             transactionService.transfer(fromId, toId, new BigDecimal("10.000"));
@@ -137,11 +142,13 @@ class TransactionServiceTest {
 
     @Test
     void transfer_throwsWhenToAccountNotFound() {
-        UUID fromId = UUID.randomUUID();
-        UUID toId = UUID.randomUUID();
+        UUID fromId = new UUID(0L, 1L);
+        UUID toId = new UUID(0L, 2L);
+        UUID first = fromId.compareTo(toId) < 0 ? fromId : toId;
+        UUID second = first.equals(fromId) ? toId : fromId;
         Account fromAccount = new Account(fromId, null, new BigDecimal("100.000"), null);
-        when(accountRepository.findById(fromId)).thenReturn(Optional.of(fromAccount));
-        when(accountRepository.findById(toId)).thenReturn(Optional.empty());
+        when(accountRepository.findByIdForUpdate(first)).thenReturn(Optional.of(fromAccount));
+        when(accountRepository.findByIdForUpdate(second)).thenReturn(Optional.empty());
         assertThrows(NoSuchElementException.class, () -> {
             transactionService.transfer(fromId, toId, new BigDecimal("10.000"));
         });

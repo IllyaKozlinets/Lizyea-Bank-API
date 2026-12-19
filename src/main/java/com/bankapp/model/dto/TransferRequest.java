@@ -1,5 +1,6 @@
 package com.bankapp.model.dto;
 
+import com.bankapp.model.entity.enums.Currency;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Getter;
@@ -16,5 +17,9 @@ public class TransferRequest {
     @NotNull
     @Positive
     BigDecimal amount;
+    @NotNull
+    Currency currencyId1;
+    @NotNull
+    Currency currencyId2;
 
 }

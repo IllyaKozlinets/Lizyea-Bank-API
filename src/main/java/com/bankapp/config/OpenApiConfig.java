@@ -5,10 +5,8 @@ import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Contact;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.context.annotation.Configuration;
 
-import static javax.print.attribute.standard.ReferenceUriSchemesSupported.HTTP;
 
 @Configuration
 @OpenAPIDefinition(info = @Info(

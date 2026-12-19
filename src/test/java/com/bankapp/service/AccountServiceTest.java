@@ -143,6 +143,8 @@ class AccountServiceTest {
     void deleteAccount_ShouldCallRepositoryDelete() {
         // Arrange
         UUID accountId = UUID.randomUUID();
+        Account account = new Account(accountId, null, BigDecimal.ZERO, Currency.EUR);
+        when(accountRepository.findById(accountId)).thenReturn(Optional.of(account));
 
         // Act
         accountService.deleteAccount(accountId);

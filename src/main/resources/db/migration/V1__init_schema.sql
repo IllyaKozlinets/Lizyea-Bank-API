@@ -5,7 +5,7 @@ CREATE TABLE users (
     role     VARCHAR(50)  NOT NULL
 );
 
-CREATE TABLE account (
+CREATE TABLE `account` (
     id       BINARY(16)     NOT NULL PRIMARY KEY,
     user_id  BINARY(16)     NOT NULL,
     balance  DECIMAL(19, 2) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE account (
     CONSTRAINT fk_account_user FOREIGN KEY (user_id) REFERENCES users (id)
 );
 
-CREATE TABLE transaction (
+CREATE TABLE `transaction` (
     id              BINARY(16)     NOT NULL PRIMARY KEY,
     from_account_id BINARY(16)     NOT NULL,
     to_account_id   BINARY(16)     NOT NULL,

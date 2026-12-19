@@ -1,5 +1,6 @@
 package com.bankapp.model.entity;
 
+import com.bankapp.model.entity.enums.Currency;
 import com.bankapp.model.entity.enums.TransactionStatus;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -20,6 +21,10 @@ public class Transaction {
     private UUID toAccountId;
     private BigDecimal amount;
     @Enumerated(EnumType.STRING)
+    private Currency fromCurrency;
+    @Enumerated(EnumType.STRING)
+    private Currency toCurrency;
+    @Enumerated(EnumType.STRING)
     private TransactionStatus status;
     private LocalDateTime createdAt;
 
@@ -29,6 +34,7 @@ public class Transaction {
         this.amount = amount;
         this.status = status;
         this.createdAt = createdAt;
+
     }
 
     public Transaction() {
@@ -80,5 +86,13 @@ public class Transaction {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public void setFromCurrency(Currency fromCurrency) {
+        this.fromCurrency = fromCurrency;
+    }
+
+    public void setToCurrency(Currency toCurrency) {
+        this.toCurrency = toCurrency;
     }
 }

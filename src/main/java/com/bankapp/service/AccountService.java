@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -50,6 +51,10 @@ public class AccountService {
     }
 
     public void deleteAccount(UUID id){
+        Account account = accountRepository.findById(id).orElseThrow();
+        if (account.getBalance().compareTo(BigDecimal.ZERO) != 0) {
+            throw new IllegalArgumentException("Cannot close account with non-zero balance");
+        }
         accountRepository.deleteById(id);
     }
 }

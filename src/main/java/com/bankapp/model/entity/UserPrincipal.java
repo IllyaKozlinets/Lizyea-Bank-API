@@ -7,11 +7,17 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 public class UserPrincipal implements UserDetails {
     private User user;
+
     public UserPrincipal(User user) {
         this.user = user;
+    }
+
+    public UUID getId() {
+        return user.getId();
     }
 
     @Override
