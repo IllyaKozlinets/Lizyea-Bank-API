@@ -27,6 +27,16 @@ public class GlobalExceptionHandler {
         return body(HttpStatus.NOT_FOUND, "Resource not found");
     }
 
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Object> handleBadParameter(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException e) {
+        return body(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + e.getName() + "'");
+    }
+
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ResponseEntity<Object> handleUnreadableBody(org.springframework.http.converter.HttpMessageNotReadableException e) {
+        return body(HttpStatus.BAD_REQUEST, "Malformed request body");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> handleOther(Exception e) {
         return body(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");

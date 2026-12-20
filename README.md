@@ -28,7 +28,7 @@ git clone https://github.com/IllyaKozlinets/Lizyea-Bank-API.git
 cd Lizyea-Bank-API
 ```
 
-### 2. Build the JAR
+### 2. Build the JAR (only needed for running without Docker)
 
 ```bash
 ./mvnw clean package
@@ -66,7 +66,7 @@ The RabbitMQ management UI is at http://localhost:15672 (default login `guest` /
 
 ### 4. Run locally without Docker
 
-The default `application.properties` uses an in-memory H2 database, so the app starts without MySQL. To use MySQL instead, set these environment variables before starting the app:
+The app reads its database and RabbitMQ settings from environment variables. Start MySQL and RabbitMQ first (for example, `docker compose up -d db rabbitmq`), then set these variables and run the JAR:
 
 ```bash
 export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/myapp
@@ -131,11 +131,29 @@ Full request and response schemas are in Swagger UI.
 
 The tests use the H2 in-memory database (`src/test/resources/application.properties`). They cover the authentication, account, transaction, and customer user services, including checks that users cannot access or move money from other users' accounts.
 
+## Deployment
+
+The app runs as a Docker container and needs two external services: a MySQL database and a RabbitMQ broker. Set these environment variables on the hosting platform:
+
+| Variable | Example |
+|---|---|
+| `SPRING_DATASOURCE_URL` | `jdbc:mysql://<host>:<port>/<database>` |
+| `SPRING_DATASOURCE_USERNAME` | database user |
+| `SPRING_DATASOURCE_PASSWORD` | database password |
+| `SPRING_RABBITMQ_HOST` | broker host |
+| `SPRING_RABBITMQ_PORT` | `5671` for a TLS broker |
+| `SPRING_RABBITMQ_USERNAME` | broker user |
+| `SPRING_RABBITMQ_PASSWORD` | broker password |
+| `SPRING_RABBITMQ_VIRTUAL_HOST` | broker virtual host |
+| `SPRING_RABBITMQ_SSL_ENABLED` | `true` for a TLS broker |
+| `JWT_SECRET` | random string of at least 64 bytes |
+
+The Dockerfile builds the JAR inside Docker, so the host only needs to build the image from the repository. The hosting platform provides `PORT`, which the app uses automatically.
+
 ## Known Issues and Notes
 
-- **Flyway migrations are not applied.** The `V1__create_users_table.sql` script is in `src/main/java/com/bankapp/db/migration/`, but Flyway looks for migrations in `src/main/resources/db/migration/`. Until the file is moved, the schema is created by Hibernate (`ddl-auto=update`).
+- **The schema is managed by Hibernate.** `spring.jpa.hibernate.ddl-auto=update` creates and updates tables on startup. Flyway is not used. For a production system, versioned migrations would be the better approach.
 - **Redis is not used yet.** The Redis container is defined in Docker Compose, but no code connects to it.
-- **Configuration precedence.** Both `application.yml` and `application.properties` exist. Properties take precedence over YAML for the same keys, which is why local runs default to H2. Docker Compose sets `SPRING_DATASOURCE_*` environment variables, which override both files.
 
 ## What I Learned
 
