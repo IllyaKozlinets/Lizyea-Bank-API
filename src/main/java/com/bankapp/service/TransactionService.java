@@ -27,8 +27,9 @@ public class TransactionService {
         this.rabbitTemplate = rabbitTemplate;
     }
 
+    // The sender's account must belong to senderId; the receiving account can belong to anyone.
     @Transactional
-    public Transaction transfer(UUID fromID, UUID toID, BigDecimal amount) {
+    public Transaction transfer(UUID senderId, UUID fromID, UUID toID, BigDecimal amount) {
         if (amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero");
         }
@@ -37,7 +38,7 @@ public class TransactionService {
             throw new IllegalArgumentException("From account cannot be the same account as To account");
         }
 
-        var fromAccount = accountRepository.findById(fromID).orElseThrow();
+        var fromAccount = accountRepository.findByIdAndUserId(fromID, senderId).orElseThrow();
         var toAccount = accountRepository.findById(toID).orElseThrow();
 
         if (fromAccount.getBalance().compareTo(amount) < 0) {

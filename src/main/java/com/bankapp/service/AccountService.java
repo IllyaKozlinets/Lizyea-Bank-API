@@ -5,7 +5,6 @@ import com.bankapp.model.entity.enums.Currency;
 import com.bankapp.repository.AccountRepository;
 import com.bankapp.repository.UserRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -32,16 +31,18 @@ public class AccountService {
         return account;
     }
 
-    public Account getAccount(UUID id){
-        return accountRepository.findById(id).orElseThrow();
+    // Returns the account only if it belongs to userId; otherwise NoSuchElementException (404),
+    // so other users' account ids are not revealed.
+    public Account getAccount(UUID id, UUID userId) {
+        return accountRepository.findByIdAndUserId(id, userId).orElseThrow();
     }
 
     public List<Account> getAccountsByUserId(UUID userId){
         return accountRepository.findAllByUserId(userId);
     }
 
-    public void changeCurrency(UUID id, Currency currency){
-        Account account = accountRepository.findById(id).orElseThrow();
+    public void changeCurrency(UUID id, UUID userId, Currency currency){
+        Account account = accountRepository.findByIdAndUserId(id, userId).orElseThrow();
         if (currency.equals(account.getCurrency())) {
             throw new IllegalArgumentException("Same currency");
         }
@@ -49,7 +50,8 @@ public class AccountService {
         accountRepository.save(account);
     }
 
-    public void deleteAccount(UUID id){
-        accountRepository.deleteById(id);
+    public void deleteAccount(UUID id, UUID userId){
+        Account account = accountRepository.findByIdAndUserId(id, userId).orElseThrow();
+        accountRepository.delete(account);
     }
 }

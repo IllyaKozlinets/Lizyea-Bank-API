@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -52,7 +53,6 @@ class AccountServiceTest {
         assertEquals(currency, createdAccount.getCurrency());
         assertEquals(BigDecimal.ZERO, createdAccount.getBalance());
 
-        // Перевіряємо, чи викликався збереження репозиторію
         verify(accountRepository, times(1)).save(any(Account.class));
     }
 
@@ -68,21 +68,34 @@ class AccountServiceTest {
     }
 
     @Test
-    void getAccount_ShouldReturnAccount() {
+    void getAccount_ShouldReturnAccountOwnedByUser() {
         // Arrange
         UUID accountId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
         Account mockAccount = new Account();
         mockAccount.setId(accountId);
 
-        when(accountRepository.findById(accountId)).thenReturn(Optional.of(mockAccount));
+        when(accountRepository.findByIdAndUserId(accountId, userId)).thenReturn(Optional.of(mockAccount));
 
         // Act
-        Account account = accountService.getAccount(accountId);
+        Account account = accountService.getAccount(accountId, userId);
 
         // Assert
         assertNotNull(account);
         assertEquals(accountId, account.getId());
-        verify(accountRepository, times(1)).findById(accountId);
+        verify(accountRepository, times(1)).findByIdAndUserId(accountId, userId);
+    }
+
+    @Test
+    void getAccount_WhenNotOwnedByUser_ShouldThrowNotFound() {
+        // Arrange
+        UUID accountId = UUID.randomUUID();
+        UUID otherUserId = UUID.randomUUID();
+
+        when(accountRepository.findByIdAndUserId(accountId, otherUserId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(NoSuchElementException.class, () -> accountService.getAccount(accountId, otherUserId));
     }
 
     @Test
@@ -105,14 +118,15 @@ class AccountServiceTest {
     void changeCurrency_ShouldUpdateCurrency() {
         // Arrange
         UUID accountId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
         Account mockAccount = new Account();
         mockAccount.setId(accountId);
         mockAccount.setCurrency(Currency.USD);
 
-        when(accountRepository.findById(accountId)).thenReturn(Optional.of(mockAccount));
+        when(accountRepository.findByIdAndUserId(accountId, userId)).thenReturn(Optional.of(mockAccount));
 
         // Act
-        accountService.changeCurrency(accountId, Currency.EUR);
+        accountService.changeCurrency(accountId, userId, Currency.EUR);
 
         // Assert
         assertEquals(Currency.EUR, mockAccount.getCurrency());
@@ -123,16 +137,17 @@ class AccountServiceTest {
     void changeCurrency_WhenSameCurrency_ShouldThrowException() {
         // Arrange
         UUID accountId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
         Account mockAccount = new Account();
         mockAccount.setId(accountId);
         mockAccount.setCurrency(Currency.USD);
 
-        when(accountRepository.findById(accountId)).thenReturn(Optional.of(mockAccount));
+        when(accountRepository.findByIdAndUserId(accountId, userId)).thenReturn(Optional.of(mockAccount));
 
         // Act & Assert
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> accountService.changeCurrency(accountId, Currency.USD)
+                () -> accountService.changeCurrency(accountId, userId, Currency.USD)
         );
 
         assertEquals("Same currency", exception.getMessage());
@@ -140,14 +155,47 @@ class AccountServiceTest {
     }
 
     @Test
-    void deleteAccount_ShouldCallRepositoryDelete() {
+    void changeCurrency_WhenNotOwnedByUser_ShouldNotChangeAccount() {
         // Arrange
         UUID accountId = UUID.randomUUID();
+        UUID otherUserId = UUID.randomUUID();
+
+        when(accountRepository.findByIdAndUserId(accountId, otherUserId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(NoSuchElementException.class,
+                () -> accountService.changeCurrency(accountId, otherUserId, Currency.EUR));
+        verify(accountRepository, never()).save(any(Account.class));
+    }
+
+    @Test
+    void deleteAccount_ShouldDeleteAccountOwnedByUser() {
+        // Arrange
+        UUID accountId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        Account mockAccount = new Account();
+        mockAccount.setId(accountId);
+
+        when(accountRepository.findByIdAndUserId(accountId, userId)).thenReturn(Optional.of(mockAccount));
 
         // Act
-        accountService.deleteAccount(accountId);
+        accountService.deleteAccount(accountId, userId);
 
         // Assert
-        verify(accountRepository, times(1)).deleteById(accountId);
+        verify(accountRepository, times(1)).delete(mockAccount);
+    }
+
+    @Test
+    void deleteAccount_WhenNotOwnedByUser_ShouldNotDelete() {
+        // Arrange
+        UUID accountId = UUID.randomUUID();
+        UUID otherUserId = UUID.randomUUID();
+
+        when(accountRepository.findByIdAndUserId(accountId, otherUserId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(NoSuchElementException.class, () -> accountService.deleteAccount(accountId, otherUserId));
+        verify(accountRepository, never()).delete(any(Account.class));
+        verify(accountRepository, never()).deleteById(any(UUID.class));
     }
 }
