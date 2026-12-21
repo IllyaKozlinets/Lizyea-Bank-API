@@ -2,6 +2,32 @@
 
 A REST backend for a simple banking system built with Spring Boot 4 and Java 21. It handles user registration and JWT-based login, bank accounts with multiple currencies, and transfers between accounts. Transaction events are published to RabbitMQ and processed asynchronously. The whole stack runs in Docker Compose.
 
+## Live Demo
+
+The API is deployed at **https://lizyea-bank-api.onrender.com**. Swagger UI is available at https://lizyea-bank-api.onrender.com/swagger-ui/index.html.
+
+The app runs on Render's free tier, which sleeps after a period of inactivity. The first request after a pause can take up to a minute while the service wakes up.
+
+Try it with curl:
+
+```bash
+BASE=https://lizyea-bank-api.onrender.com
+
+# 1. Register a user
+curl -X POST $BASE/auth/register -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"YourPassword123"}'
+
+# 2. Log in and copy the token from the response
+curl -X POST $BASE/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"YourPassword123"}'
+
+# 3. Create a USD account (replace <token> with the value from step 2)
+curl -X POST $BASE/accounts -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" -d '{"currency":"USD"}'
+```
+
+Accounts are private to the user who created them. Requests for another user's account return `404`.
+
 ## Tech Stack
 
 - **Framework:** Spring Boot 4.0.5 (Spring Web MVC)
